@@ -1,0 +1,76 @@
+<div class="ng-standalone-quiz">
+  <header class="quiz-header">
+    <h1>Directives vs Components, Custom Pipes & Services Quiz</h1>
+
+    <div class="quiz-stats">
+      <div class="stat"><strong>Score:</strong> {{ score().correct }} / {{ score().total }}</div>
+      <div class="stat">
+        <strong>Answered:</strong> {{ answeredCount() }} ({{ progressPercent() }}%)
+      </div>
+    </div>
+
+    <div class="quiz-actions">
+      <button (click)="evaluateAll()">Evaluate All</button>
+      <button (click)="toggleAllExplanations()">
+        @if (showAllExplanations()) { Hide Explanations } @else { Show All Explanations }
+      </button>
+      <button (click)="resetAll()">Reset</button>
+    </div>
+  </header>
+  @if (!questions.length) {
+  <p class="empty">No questions available.</p>
+  } @else {
+  <ol class="question-list">
+    @for (q of questions; track q.id) {
+    <li class="question-item" [class]="questionStatusClass(q)">
+      <div class="question-text">
+        <strong>{{ q.id }}.</strong> {{ q.text }}
+      </div>
+
+      @if (q.code) {
+      <pre class="question-code"><code>{{ q.code }}</code></pre>
+      }
+
+      <div class="options">
+        @for (opt of q.options; let i = $index; track i) {
+        <label class="option-row">
+          <input
+            type="radio"
+            name="q{{ q.id }}"
+            [checked]="isSelected(q, i)"
+            (change)="selectOption(q, i)"
+          />
+          <span
+            class="option-label"
+            [class.selected]="isSelected(q, i)"
+            [class.correct]="showExplanation(q) && isCorrect(q, i)"
+            [class.incorrect]="showExplanation(q) && isSelected(q, i) && !isCorrect(q, i)"
+          >
+            {{ opt }}
+          </span>
+        </label>
+        }
+      </div>
+
+      <div class="item-actions">
+        <button (click)="evaluateQuestion(q)">Evaluate</button>
+      </div>
+
+      @if (showExplanation(q)) {
+      <div class="explanation">
+        <p class="explanation-text">{{ q.explanation }}</p>
+
+        @if (answerFor(q)?.selectedIndex === q.correctIndex) {
+        <p class="result correct-msg">Correct ✅</p>
+        } @else if (answerFor(q)?.selectedIndex != null) {
+        <p class="result incorrect-msg">Incorrect ❌ (Correct: {{ q.options[q.correctIndex] }})</p>
+        } @else {
+        <p class="result pending-msg">Not answered</p>
+        }
+      </div>
+      }
+    </li>
+    }
+  </ol>
+  }
+</div>
