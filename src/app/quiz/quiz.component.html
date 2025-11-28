@@ -1,0 +1,70 @@
+<div class="quiz-container">
+  <h1>Angular 21 MCQ Quiz</h1>
+
+  <div class="quiz-stats">
+    <p>Score: {{ score().correct }} / {{ score().total }}</p>
+    <p>Answered: {{ progressPercent() }}%</p>
+    <button (click)="evaluateAll()">Evaluate All</button>
+    <button (click)="toggleAllExplanations()">
+      @if (showAllExplanations()) { Hide Explanations } @else { Show Explanations }
+    </button>
+    <button (click)="resetAll()">Reset</button>
+  </div>
+
+  @if (!questions.length) {
+    <p>No questions loaded.</p>
+  } @else {
+    <ol class="questions">
+      @for (q of questions; track q.id) {
+        <li class="question-item" [class]="questionStatusClass(q)">
+          <div class="question-header">
+            <strong>{{ q.id }}.</strong> {{ q.text }}
+          </div>
+
+            @if (q.code) {
+              <pre class="code-block"><code>{{ q.code }}</code></pre>
+            }
+
+          <div class="options">
+            @for (opt of q.options; let i = $index; track i) {
+              <label class="option-row">
+                <input
+                  type="radio"
+                  name="q{{ q.id }}"
+                  [checked]="isSelected(q,i)"
+                  (change)="selectAnswer(q,i)"
+                />
+                <span
+                  class="option-text"
+                  [class.selected]="isSelected(q,i)"
+                  [class.correct]="showExplanation(q) && isCorrect(q,i)"
+                  [class.incorrect]="showExplanation(q) && isSelected(q,i) && !isCorrect(q,i)"
+                >
+                  {{ opt }}
+                </span>
+              </label>
+            }
+          </div>
+
+          <div class="actions">
+            <button (click)="evaluateQuestion(q)">Evaluate</button>
+          </div>
+
+          @if (showExplanation(q)) {
+            <div class="explanation">
+              <strong>Explanation:</strong>
+              <p>{{ q.explanation }}</p>
+              @if (getAnswer(q)?.selectedIndex === q.correctIndex) {
+                <p class="answer-state correct-text">Correct ✅</p>
+              } @else if (getAnswer(q)?.selectedIndex != null) {
+                <p class="answer-state incorrect-text">Incorrect ❌ (Correct: {{ q.options[q.correctIndex] }})</p>
+              } @else {
+                <p class="answer-state pending-text">Not answered</p>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ol>
+  }
+</div>
